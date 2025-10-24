@@ -2,6 +2,16 @@ const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
 
+app.use((req,res,next)=>{
+  const time = new Date;
+  const rethod = req.method;
+  const urreq = req.url;
+ 
+ const logger = `| ${time}  | ${rethod} | ${urreq} | `
+  console.log(logger);
+  next();
+})
+
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
@@ -12,9 +22,31 @@ app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
 
+//get single task as requested
+app.get('/todos/:id', (req, res) => {
+  const id = parseInt(req.params.id)
+  res.status(200).json(todos[id -1]); 
+});
+
+ //active or yet to be completed
+app.get('/todos/active', (req, res) => {
+  const active = todos.filter((e) => e.completed != true );
+  res.json(active);
+});
+
+//completed
+app.get('/todos/completed', (req, res) => {
+  const complete = todos.filter((t) => t.completed );
+  res.json(complete); // Custom Read!
+});
+
+
 // POST New – Create
 app.post('/todos', (req, res) => {
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
+  if(!req.body){
+    return res.status(400).json({error:"task and task status empty"});
+  }
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
 });
@@ -37,14 +69,19 @@ app.delete('/todos/:id', (req, res) => {
   res.status(204).send(); // Silent success
 });
 
-app.get('/todos/completed', (req, res) => {
-  const completed = todos.filter((t) => t.completed);
-  res.json(completed); // Custom Read!
-});
+
+//get completed tasks
+
 
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server on port ${PORT}`));
+app.listen(PORT, () =>{
+
+
+  console.log(`Server on port ${PORT}`)
+
+
+  } );

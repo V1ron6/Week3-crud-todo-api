@@ -61,8 +61,8 @@ app.get('/todos/:id', (req, res) => {
 
 // POST New – Create
 app.post('/todos', (req, res) => {
-  const dupplicateSolver = todos.reduce((max,todo)=>(todo.id >max ? todo.id : max),0)//just prevents duplicate doesn't rearrange
-  const newTodo = { id: dupplicateSolver + 1, ...req.body }; // Auto-ID
+  const duplicateSolver = todos.reduce((max,todo)=>(todo.id >max ? todo.id : max),0)//just prevents duplicate doesn't rearrange
+  const newTodo = { id: duplicateSolver + 1, ...req.body }; // Auto-ID
   if(!req.body || typeof req.body.completed !== 'boolean' ){
     return res.status(400).json({error:"task and completed must be a boolean"});
   }

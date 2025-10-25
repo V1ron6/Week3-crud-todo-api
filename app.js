@@ -17,10 +17,26 @@ app.use((req,res,next)=>{
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
-  { id: 3, task: 'finally', completed: true }
+  { id: 3, task: 'finally found the error (static routes before dynamic routes)', completed: true }
   
 ];
 
+//static routes
+
+app.get('/todos/active', (req, res) => {
+  const active = todos.filter((t) => t.completed === false);
+  return  res.json(active); // Custom Read!
+});
+
+//completed
+app.get('/todos/completed', (req, res) => {
+  const complete = todos.filter((t) => t.completed === true);
+  return  res.json(complete); // Custom Read!
+ 
+});
+
+
+//dynamic routes
 app.get('/',(req,res)=>{
   res.send('im awake')
 });
@@ -32,28 +48,23 @@ app.get('/todos', (req, res) => {
 //get single task as requested
 app.get('/todos/:id', (req, res) => {
   const id = parseInt(req.params.id)
-  res.status(200).json(todos[id -1]); 
+  if(id <= todos.length)
+  {
+  return res.status(200).json(todos[id -1]);
+  }else{
+    return res.status(404).json({error:"task not found"})
+  } 
 });
 
- //active or yet to be completed
-app.get('/todos/active', (req, res) => {
-  return res.json( todos.filter((t) => !t.completed));
-});
 
-//completed
-app.get('/todos/completed', (req, res) => {
-  const complete = todos.filter((t) => t.completed === true);
- console.log("complete run hit:",complete);
- return  res.json(complete); // Custom Read!
- 
-});
 
 
 // POST New – Create
 app.post('/todos', (req, res) => {
-  const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
-  if(!req.body){
-    return res.status(400).json({error:"task and task status empty"});
+  const dupplicateSolver = todos.reduce((max,todo)=>(todo.id >max ? todo.id : max),0)//just prevents duplicate doesn't rearrange
+  const newTodo = { id: dupplicateSolver + 1, ...req.body }; // Auto-ID
+  if(!req.body || typeof req.body.completed !== 'boolean' ){
+    return res.status(400).json({error:"task and completed must be a boolean"});
   }
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back

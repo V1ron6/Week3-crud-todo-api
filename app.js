@@ -1,13 +1,15 @@
+require('dotenv').config();
 const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
 
+const PORT =process.env.PORT || 3000
 app.use((req,res,next)=>{
   const time = new Date;
   const rethod = req.method;
   const urreq = req.url;
  
- const logger = `| ${time}  | ${rethod} | ${urreq} | `
+ const logger = ` ${time}  | ${rethod} | ${urreq} \n`
   console.log(logger);
   next();
 })
@@ -15,8 +17,13 @@ app.use((req,res,next)=>{
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
+  { id: 3, task: 'finally', completed: true }
+  
 ];
 
+app.get('/',(req,res)=>{
+  res.send('im awake')
+});
 // GET All – Read
 app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
@@ -30,14 +37,15 @@ app.get('/todos/:id', (req, res) => {
 
  //active or yet to be completed
 app.get('/todos/active', (req, res) => {
-  const active = todos.filter((e) => e.completed != true );
-  res.json(active);
+  return res.json( todos.filter((t) => !t.completed));
 });
 
 //completed
 app.get('/todos/completed', (req, res) => {
-  const complete = todos.filter((t) => t.completed );
-  res.json(complete); // Custom Read!
+  const complete = todos.filter((t) => t.completed === true);
+ console.log("complete run hit:",complete);
+ return  res.json(complete); // Custom Read!
+ 
 });
 
 
@@ -77,7 +85,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () =>{
 
 
